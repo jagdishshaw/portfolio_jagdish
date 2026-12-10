@@ -1,49 +1,102 @@
-const $=id=>document.getElementById(id),still=matchMedia('(prefers-reduced-motion:reduce)').matches,fine=matchMedia('(pointer:fine)').matches;
-let mx=-999,my=-999;
-// name letters
-let n=0;document.querySelectorAll('h1 span').forEach(s=>{const t=s.textContent;s.textContent='';s.setAttribute('aria-hidden','true');for(const c of t){const b=document.createElement('b');b.textContent=c;b.style.animationDelay=n++*.06+'s';s.append(b)}});
-const letters=[...document.querySelectorAll('h1 b')];
-addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY;
- if(fine&&!still){$('cur').style.opacity=1;$('cur').style.transform=`translate(${mx}px,${my}px)`;$('cur').classList.toggle('big',!!e.target.closest('a,button,h1,.chip'))}
- if(!still)letters.forEach(l=>{const r=l.getBoundingClientRect(),dx=r.x+r.width/2-mx,dy=r.y+r.height/2-my,d=Math.hypot(dx,dy),f=Math.max(0,1-d/160);
- l.style.transform=f?`translate(${dx*f*.5}px,${dy*f*.5}px) rotate(${dx*f*.2}deg)`:'';l.style.color=f>.25?'var(--hot)':''})});
-addEventListener('pointerup',e=>{if(e.pointerType!=='mouse'){mx=my=-999;letters.forEach(l=>{l.style.transform='';l.style.color=''})}});
-document.querySelectorAll('.mag').forEach(b=>{b.onpointermove=e=>{if(still)return;const r=b.getBoundingClientRect();b.style.transform=`translate(${(e.clientX-r.x-r.width/2)*.3}px,${(e.clientY-r.y-r.height/2)*.4}px)`};b.onpointerleave=()=>b.style.transform=''});
-if(fine&&!still)document.querySelectorAll('.card').forEach(c=>{c.onpointermove=e=>{const r=c.getBoundingClientRect();c.style.transform=`perspective(900px) rotateY(${((e.clientX-r.x)/r.width-.5)*7}deg) rotateX(${-((e.clientY-r.y)/r.height-.5)*7}deg)`};c.onpointerleave=()=>c.style.transform=''});
-// typing role
-const roles=['Web development','Frontend: HTML, CSS, JavaScript','Learning React and Next.js','Backend fundamentals with Node.js'];let ri=0,ci=roles[0].length,del=true;
-function type(){const w=roles[ri];ci+=del?-1:1;$('role').textContent=w.slice(0,ci)+'▌';let t=del?30:60;if(!del&&ci===w.length){del=true;t=1600}else if(del&&ci===0){del=false;ri=(ri+1)%roles.length}setTimeout(type,t)}
-if(!still)setTimeout(type,1800);
-// particle network
-const cv=$('net'),g=cv.getContext('2d');let W,H,pts=[];
-function size(){const d=devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);pts=Array.from({length:Math.min(80,W/12|0)},()=>({x:Math.random()*W,y:Math.random()*H,u:Math.random()-.5,v:Math.random()-.5}))}
-function net(){g.clearRect(0,0,W,H);const r=cv.getBoundingClientRect(),m={x:mx-r.x,y:my-r.y};
- pts.forEach((p,i)=>{if(!still){p.x+=p.u;p.y+=p.v}if(p.x<0||p.x>W)p.u*=-1;if(p.y<0||p.y>H)p.v*=-1;g.fillStyle='#35e0d0';g.globalAlpha=.7;g.fillRect(p.x-1.5,p.y-1.5,3,3);
- [...pts.slice(i+1),m].forEach(q=>{const d=Math.hypot(p.x-q.x,p.y-q.y),max=q===m?170:100;if(d<max){g.globalAlpha=(1-d/max)*.5;g.strokeStyle=q===m?'#ff5c35':'#8b6bff';g.beginPath();g.moveTo(p.x,p.y);g.lineTo(q.x,q.y);g.stroke()}})});
- if(!still)requestAnimationFrame(net)}
-size();net();addEventListener('resize',()=>{size();if(still)net()});
-// skill pit
-const pit=$('pit'),chips='C,C++,HTML5,CSS3,JavaScript,Java,React,Next.js,Node.js,MySQL,MongoDB,Git,GitHub,Grid,DOM,Debugging'.split(',').map((t,i)=>{const el=document.createElement('div');el.className='chip';el.textContent=t;pit.append(el);return{el,x:(i*83)%240,y:(i%6)*55,u:(i%5)-2,v:0,held:false}});
-chips.forEach(c=>{let ox,oy;c.el.onpointerdown=e=>{c.held=true;c.el.setPointerCapture(e.pointerId);ox=e.clientX-c.x;oy=e.clientY-c.y};
- c.el.onpointermove=e=>{if(!c.held)return;const x=e.clientX-ox,y=e.clientY-oy;c.u=x-c.x;c.v=y-c.y;c.x=x;c.y=y;if(still)draw(c)};c.el.onpointerup=c.el.onpointercancel=()=>c.held=false});
-function draw(c){c.x=Math.max(0,Math.min(pit.clientWidth-c.el.offsetWidth,c.x));c.y=Math.max(0,Math.min(pit.clientHeight-c.el.offsetHeight,c.y));c.el.style.transform=`translate(${c.x}px,${c.y}px)`}
-function step(){const W=pit.clientWidth,H=pit.clientHeight;chips.forEach(c=>{if(!c.held){c.v+=.5;c.x+=c.u;c.y+=c.v;const w=c.el.offsetWidth,h=c.el.offsetHeight;
- if(c.x<0||c.x>W-w)c.u*=-.7;if(c.y>H-h){c.v*=-.55;c.u*=.94;if(Math.abs(c.v)<1)c.v=0}if(c.y<0)c.v*=-.5}});
- for(let i=0;i<chips.length;i++)for(let j=i+1;j<chips.length;j++){const a=chips[i],b=chips[j],aw=a.el.offsetWidth,bw=b.el.offsetWidth,dx=b.x+bw/2-a.x-aw/2,dy=b.y-a.y,ox=(aw+bw)/2-Math.abs(dx),oy=a.el.offsetHeight-Math.abs(dy);
- if(ox>0&&oy>0){const ax=ox<oy?'x':'y',v=ax==='x'?'u':'v',s=((ax==='x'?dx:dy)<0?-1:1)*Math.min(ox,oy)/2;if(!a.held){a[ax]-=s;a[v]*=.8;a[v]-=s*.05}if(!b.held){b[ax]+=s;b[v]*=.8;b[v]+=s*.05}}}
- chips.forEach(draw)}
-(function loop(){step();if(!still)requestAnimationFrame(loop)})();
-if(still)for(let i=0;i<300;i++)step();
-$('shake').onclick=()=>{chips.forEach(c=>{c.u=Math.random()*24-12;c.v=-Math.random()*18});if(still)for(let i=0;i<300;i++)step()};
-// demos
-$('pw').oninput=e=>{const p=e.target.value,miss=[[p.length>=12,'12+ characters'],[/[a-z]/.test(p)&&/[A-Z]/.test(p),'mixed case'],[/\d/.test(p),'a number'],[/[^A-Za-z0-9]/.test(p),'a symbol']].filter(r=>!r[0]).map(r=>r[1]),s=p?4-miss.length:0;
- $('mt').style.width=(p?Math.max(1,s)*25:0)+'%';$('mt').style.background=s<3?'var(--hot)':'var(--aqua)';$('pwo').textContent=!p?'Waiting for input':miss.length?'Add '+miss[0]:'Meets all four checks'};
-const fnv=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.codePointAt(0),16777619);return(h>>>0).toString(16).padStart(8,'0')};
-const base=fnv($('file').value);const chk=()=>{const h=fnv($('file').value),same=h===base;$('hash').textContent=`checksum ${h} (saved ${base})`;$('fs').textContent=same?'✓ Unchanged':'⚠ File changed';$('fs').className=same?'ok':'bad'};$('file').oninput=chk;chk();
-$('scan').onclick=()=>{const b=$('scan');b.disabled=true;$('log').textContent='';[['Public storage bucket',0],['Root account MFA',1],['Open SSH port',0],['Encryption at rest',1]].forEach((r,i)=>setTimeout(()=>{const d=document.createElement('div');d.className='line '+(r[1]?'ok':'bad');d.textContent=(r[1]?'✓ pass  ':'⚠ risk  ')+r[0];$('log').append(d);if(i===3)b.disabled=false},500*(i+1)))};
-function packet(){const r=k=>Math.random()*k|0,d=document.createElement('div');d.className='line';d.textContent=`${['TCP','UDP','DNS','TLS'][r(4)]}  10.0.0.${r(250)+2} → 10.0.0.1  ${r(1400)+60} B`;$('pk').prepend(d);while($('pk').children.length>5)$('pk').lastChild.remove()}
-for(let i=0;i<5;i++)packet();if(!still)setInterval(packet,900);
-// page
-$('copy').onclick=()=>{const b=$('copy'),sel=()=>{getSelection().selectAllChildren($('em'));b.textContent='Selected, now copy it'};navigator.clipboard?navigator.clipboard.writeText($('em').textContent).then(()=>b.textContent='Copied',sel):sel()};
-const prog=()=>{const m=document.documentElement.scrollHeight-innerHeight;$('bar').style.transform=`scaleX(${m>0?scrollY/m:0})`};addEventListener('scroll',prog,{passive:true});prog();
-if('IntersectionObserver'in window){const o=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');o.unobserve(e.target)}}));document.documentElement.classList.add('js');document.querySelectorAll('.rv').forEach(e=>o.observe(e))}
+(() => {
+  const profile = window.PORTFOLIO_DATA || {};
+  const byId = (id) => document.getElementById(id);
+  const make = (tag, className, value) => { const el = document.createElement(tag); if (className) el.className = className; if (value !== undefined) el.textContent = value; return el; };
+
+  byId("year").textContent = new Date().getFullYear();
+  const menuButton = document.querySelector(".menu-toggle");
+  const nav = document.querySelector(".nav-links");
+  menuButton.addEventListener("click", () => { const open = menuButton.getAttribute("aria-expanded") !== "true"; menuButton.setAttribute("aria-expanded", String(open)); menuButton.setAttribute("aria-label", open ? "Close navigation" : "Open navigation"); nav.classList.toggle("open", open); });
+  nav.addEventListener("click", (event) => { if (event.target.closest("a")) { nav.classList.remove("open"); menuButton.setAttribute("aria-expanded", "false"); menuButton.setAttribute("aria-label", "Open navigation"); } });
+
+  // The JS monogram's orbit is intentionally gentle and stops when motion is reduced.
+  const initials = document.querySelectorAll(".brand-mark");
+  initials.forEach((mark) => mark.setAttribute("aria-label", "Jagdish Shaw monogram"));
+  const photo = byId("profile-photo");
+  photo.addEventListener("error", () => { photo.hidden = true; document.querySelector(".avatar-initials").classList.add("visible"); }, { once: true });
+  const role = byId("typed-role");
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches && profile.roles?.length) {
+    let word = 0, char = profile.roles[0].length, deleting = true;
+    const type = () => { const current = profile.roles[word]; role.textContent = current.slice(0, char); if (deleting) { char--; if (char < 0) { deleting = false; word = (word + 1) % profile.roles.length; char = 0; } } else { char++; if (char > profile.roles[word].length) { deleting = true; setTimeout(type, 1250); return; } } setTimeout(type, deleting ? 48 : 85); };
+    setTimeout(type, 1800);
+  }
+
+  const educationList = byId("education-list");
+  (profile.education || []).forEach((item) => {
+    const row = make("article", "timeline-item education-card");
+    const schoolLogo = make("span", "school-logo");
+    const schoolImage = document.createElement("img"); schoolImage.src = item.logo; schoolImage.alt = `${item.school} logo`;
+    schoolImage.addEventListener("error", () => { schoolImage.hidden = true; schoolLogo.classList.add("fallback"); }, { once: true });
+    schoolLogo.append(schoolImage, make("span", "school-initials", item.school.startsWith("RVS") ? "RVS" : "JNV"));
+    const detail = make("div", "timeline-detail education-detail");
+    const title = make("div", "education-title"); title.append(make("h3", "", item.degree), make("p", "", item.school));
+    const meta = make("div", "education-meta");
+    [["▦", item.years], ["♧", item.level], ["✦", item.status]].forEach(([icon, label], index) => { const tag = make("span", `education-tag tag-${index}`, `${icon} ${label}`); meta.append(tag); });
+    detail.append(title, meta, make("small", "education-location", item.location));
+    row.append(schoolLogo, detail); educationList.append(row);
+  });
+  const skillGrid = byId("skill-grid");
+  const skillLogos = {
+    JavaScript: ["javascript", "F7DF1E", "JS"], Java: ["assets/skill-icons/java.svg", "ED8B00", "J"], HTML5: ["html5", "E34F26", "5"], CSS3: ["assets/skill-icons/css3.svg", "1572B6", "3"],
+    "Responsive design": ["assets/skill-icons/responsive.svg", "58A6FF", "↔"], "Flexbox & Grid": ["assets/skill-icons/flexbox.svg", "1572B6", "▦"], DOM: ["javascript", "F7DF1E", "DOM"], React: ["react", "61DAFB", "R"], "Next.js": ["nextdotjs", "FFFFFF", "N"],
+    "Node.js": ["nodedotjs", "339933", "N"], "REST API": ["assets/skill-icons/rest-api.svg", "52D6E9", "API"], MySQL: ["mysql", "4479A1", "SQL"], MongoDB: ["mongodb", "47A248", "M"],
+    Git: ["git", "F05032", "G"], GitHub: ["github", "FFFFFF", "GH"], "Browser DevTools": ["googlechrome", "4285F4", "DEV"], Debugging: ["assets/skill-icons/debugging.svg", "A783FF", "⌕"]
+  };
+  (profile.skills || []).forEach((group) => {
+    const card = make("article", "skill-card"); card.append(make("span", "skill-index", group.icon), make("h3", "", group.title));
+    const tags = make("div", "skill-tags");
+    group.items.forEach((item) => {
+      const label = typeof item === "string" ? item : item.label;
+      const lookup = label.startsWith("Java ") ? "Java" : label.startsWith("React") ? "React" : label.startsWith("Next.js") ? "Next.js" : label.startsWith("Node.js") ? "Node.js" : label.startsWith("REST API") ? "REST API" : label;
+      const [slug, color, fallback] = skillLogos[lookup] || [null, "9B83E8", label.slice(0, 2).toUpperCase()];
+      const chip = make("span", "skill-chip"); const logo = make("span", "skill-logo"); logo.style.setProperty("--logo-color", `#${color}`);
+      if (slug) { const image = document.createElement("img"); image.src = slug.startsWith("assets/") ? slug : `https://cdn.simpleicons.org/${slug}/${color}`; image.alt = ""; image.loading = "lazy"; image.addEventListener("error", () => { image.hidden = true; logo.classList.add("fallback"); }, { once: true }); logo.append(image); }
+      logo.append(make("span", "skill-logo-fallback", fallback)); chip.append(logo, make("b", "skill-label", label)); tags.append(chip);
+    });
+    card.append(tags); skillGrid.append(card);
+  });
+
+  const certs = window.PORTFOLIO_CERTIFICATES || [];
+  if (certs.length) {
+    const holder = byId("certificate-list"); holder.className = "certificate-grid"; holder.replaceChildren();
+    certs.forEach((item) => { const card = make("article", "certificate-card"); card.append(make("span", "certificate-icon", "✳"), make("h3", "", item.title || "Certificate"), make("p", "", [item.issuer, item.date].filter(Boolean).join(" · "))); if (item.url) { const link = make("a", "text-link", "View credential ↗"); link.href = item.url; link.target = "_blank"; link.rel = "noreferrer"; card.append(link); } holder.append(card); });
+  }
+
+  const grid = byId("project-grid"), filters = byId("project-filters"), status = byId("github-status");
+  let repositories = [], selectedFilter = "all";
+  const languageColor = { JavaScript: "#f0db4f", TypeScript: "#3178c6", Python: "#3776ab", HTML: "#e34f26", CSS: "#663399", Java: "#e76f00" };
+  const renderFilters = () => {
+    filters.replaceChildren(); const names = ["all", ...new Set(repositories.map((repo) => repo.language).filter(Boolean))];
+    names.forEach((name) => { const button = make("button", `filter${selectedFilter === name ? " active" : ""}`, name === "all" ? "All" : name); button.type = "button"; button.setAttribute("aria-pressed", String(selectedFilter === name)); button.addEventListener("click", () => { selectedFilter = name; renderFilters(); renderRepos(); }); filters.append(button); });
+  };
+  const renderRepos = () => {
+    grid.replaceChildren(); const shown = repositories.filter((repo) => selectedFilter === "all" || repo.language === selectedFilter);
+    shown.forEach((repo, index) => {
+      const card = make("article", "project-card"); card.style.setProperty("--card-order", index);
+      const top = make("div", "project-card-top"); top.append(make("span", "repo-mark", "↗"));
+      if (repo.language) { const lang = make("span", "language", repo.language); lang.style.setProperty("--lang", languageColor[repo.language] || "#8a70ff"); top.append(lang); }
+      card.append(top, make("h3", "", repo.name));
+      card.append(make("p", "project-description", repo.description || "Public repository on GitHub. Open the repository to see its README and source.") );
+      const meta = make("div", "repo-meta"); const stats = [repo.stargazers_count ? `★ ${repo.stargazers_count}` : "", repo.forks_count ? `⑂ ${repo.forks_count}` : ""].filter(Boolean).join(" · "); meta.append(make("span", "", stats || (repo.updated_at ? `Updated ${new Date(repo.updated_at).toLocaleDateString(undefined, { month: "short", year: "numeric" })}` : "GitHub repository")));
+      const link = make("a", "", "View project ↗"); link.href = repo.html_url || `https://github.com/${profile.githubUser}/${encodeURIComponent(repo.name)}`; link.target = "_blank"; link.rel = "noreferrer"; meta.append(link); card.append(meta);
+      if (repo.homepage && /^https?:\/\//.test(repo.homepage) && !/^https?:\/\/(www\.)?github\.com\//i.test(repo.homepage)) { const demo = make("a", "demo-link", "Live demo ↗"); demo.href = repo.homepage; demo.target = "_blank"; demo.rel = "noreferrer"; card.append(demo); }
+      grid.append(card);
+    });
+    if (!shown.length) grid.append(make("p", "empty-state", "No repositories in this category yet."));
+  };
+  const fallback = () => {
+    repositories = (profile.fallbackRepos || []).map((repo) => ({ ...repo, html_url: `https://github.com/${profile.githubUser}/${encodeURIComponent(repo.name)}` }));
+    byId("repo-count").textContent = String(repositories.length);
+    status.textContent = "Showing selected public repositories. GitHub’s live data could not be reached."; renderFilters(); renderRepos();
+  };
+  fetch(`https://api.github.com/users/${encodeURIComponent(profile.githubUser)}/repos?per_page=100&sort=updated`, { headers: { Accept: "application/vnd.github+json" } })
+    .then((response) => { if (!response.ok) throw new Error("GitHub API unavailable"); return response.json(); })
+    .then((data) => { if (!Array.isArray(data)) throw new Error("Unexpected repository response"); repositories = data.filter((repo) => !repo.fork).sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at)); byId("repo-count").textContent = String(repositories.length); status.textContent = `${repositories.length} public repositories · live from GitHub`; renderFilters(); renderRepos(); })
+    .catch(fallback);
+
+  const form = byId("contact-form");
+  form.addEventListener("submit", (event) => { event.preventDefault(); const data = new FormData(form); const subject = `Portfolio message from ${String(data.get("name")).trim()}`; const body = `${String(data.get("message")).trim()}\n\nFrom: ${String(data.get("name")).trim()}\nReply to: ${String(data.get("email")).trim()}`; const href = `mailto:${profile.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`; byId("form-note").textContent = "Your email app should open with this message. If it doesn’t, use the email link above."; window.location.href = href; });
+
+  const sections = [...document.querySelectorAll("main section[id]")];
+  if ("IntersectionObserver" in window) { const observer = new IntersectionObserver((entries) => { entries.forEach((entry) => { if (entry.isIntersecting) { document.querySelectorAll(".nav-links a,.section-dock a").forEach((a) => a.classList.toggle("current", a.getAttribute("href") === `#${entry.target.id}`)); } }); }, { rootMargin: "-35% 0px -55% 0px" }); sections.forEach((section) => observer.observe(section)); }
+})();
