@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090a10">
+  <meta name="description" content="A simple dashboard of Jagdish Shaw's projects, live demos, and code repositories.">
+  <title>Project Dashboard — Jagdish Shaw</title>
+  <link rel="icon" type="image/svg+xml" href="assets/js-mark.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="projects-dashboard.css">
+</head>
+<body class="dashboard-page">
+  <header class="dashboard-nav">
+    <a class="dashboard-brand" href="index.html"><span class="brand-mark">JS</span><span>JAGDISH<span>.SHAW</span></span></a>
+    <nav aria-label="Main navigation">
+      <a href="index.html">Portfolio</a>
+      <a href="#projects" aria-current="page">Projects</a>
+      <a href="https://github.com/jagdishshaw?tab=repositories" target="_blank" rel="noreferrer">GitHub ↗</a>
+    </nav>
+  </header>
+
+  <main class="dashboard-wrap">
+    <section class="dashboard-hero" aria-labelledby="page-title">
+      <p class="dashboard-eyebrow"><span></span> PROJECT DASHBOARD</p>
+      <h1 id="page-title">My projects,<br><em>made simple.</em></h1>
+      <p class="dashboard-intro">A clear guide to what I’ve built. Choose a live demo to try a website, or open a repository to see its code and instructions.</p>
+      <div class="quick-guide" aria-label="How to use this dashboard">
+        <article><b>01</b><div><strong>Pick a project</strong><p>Read the short explanation.</p></div></article>
+        <article><b>02</b><div><strong>Try it live</strong><p>Open the demo when one is available.</p></div></article>
+        <article><b>03</b><div><strong>Learn more</strong><p>Open GitHub for the source and README.</p></div></article>
+      </div>
+    </section>
+
+    <section class="dashboard-stats" aria-label="Project summary">
+      <article><b id="total-count">12</b><span>Projects</span></article>
+      <article><b id="live-count">5</b><span>Live demos</span></article>
+      <article><b id="tool-count">4</b><span>Local tools</span></article>
+    </section>
+
+    <section class="dashboard-projects" id="projects" aria-labelledby="project-heading">
+      <div class="dashboard-section-heading">
+        <div><p class="dashboard-eyebrow">THE PROJECT LIBRARY</p><h2 id="project-heading">What would you like to explore?</h2><p>Search by name or choose a group. “Live demo” opens the website; “View code” opens GitHub.</p></div>
+        <label class="project-search"><span>Search projects</span><input id="project-search" type="search" placeholder="Try “food” or “Python”" autocomplete="off"></label>
+      </div>
+      <div class="dashboard-filters" role="group" aria-label="Filter projects">
+        <button type="button" class="active" data-filter="all" aria-pressed="true">All projects <span>12</span></button>
+        <button type="button" data-filter="live" aria-pressed="false">Live demos <span>5</span></button>
+        <button type="button" data-filter="tools" aria-pressed="false">Python tools <span>4</span></button>
+        <button type="button" data-filter="other" aria-pressed="false">Other projects <span>3</span></button>
+      </div>
+      <div id="project-grid" class="dashboard-grid" aria-live="polite"></div>
+      <p id="empty-state" class="dashboard-empty" hidden>No projects match that search. Try another word or choose “All projects”.</p>
+    </section>
+
+    <section class="dashboard-help">
+      <div><p class="dashboard-eyebrow">NEED A STARTING POINT?</p><h2>Try FoodBridge first.</h2><p>It shows the full donation flow: a donor posts food, a verified NGO claims it, and the impact page updates.</p></div>
+      <a class="dashboard-button" href="https://foodbridge-nvcf.onrender.com" target="_blank" rel="noreferrer">Open FoodBridge demo ↗</a>
+    </section>
+  </main>
+
+  <footer class="dashboard-footer"><a href="index.html">← Back to my portfolio</a><span>Built by Jagdish Shaw · <span id="year"></span></span><a href="https://github.com/jagdishshaw" target="_blank" rel="noreferrer">GitHub ↗</a></footer>
+  <script src="projects-dashboard.js" defer></script>
+</body>
+</html>
